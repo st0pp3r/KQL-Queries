@@ -1,0 +1,12 @@
+let filenames_to_hunt = dynamic([
+    "svchost.exe",
+    "powershell.exe",
+    "notepad.exe"
+]);
+DeviceProcessEvents
+| where TimeGenerated >= ago(7d)
+| where ActionType == "ProcessCreated"
+| extend filenames_to_hunt
+| mv-expand filenames_to_hunt
+| extend normalized_filename = tolower(FileName)
+| invoke DamerauLevenshteinUnrestricted(ColumnA="filenames_to_hunt", ColumnB="normalized_filename", CtxColumnC="DeviceName", CtxColumnD="FolderPath")

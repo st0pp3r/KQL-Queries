@@ -1,3 +1,5 @@
+// Blog post: https://detect.fyi/detecting-githound-enumeration-via-the-github-api-81e4a73c7ead
+
 let route_threshold = 10;
 let url_path_threshold = 20;
 let routes_of_interest = dynamic([

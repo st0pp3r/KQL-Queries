@@ -1,3 +1,5 @@
+// Blog post: https://detect.fyi/implementing-a-damerau-levenshtein-distance-function-in-kql-85a7df0e7b66
+
 let DamerauLevenshteinOSADistance = (tbl:(*), ColumnA:string, ColumnB:string)
 {
     let T = materialize(

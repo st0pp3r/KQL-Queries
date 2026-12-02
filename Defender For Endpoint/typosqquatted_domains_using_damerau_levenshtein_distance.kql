@@ -1,0 +1,27 @@
+let vendor_domains = dynamic([
+    "microsoft.com",
+    "google.com",
+    "apple.com",
+    "amazon.com",
+    "amazonaws.com",
+    "facebook.com",
+    "adobe.com"
+]);
+DeviceNetworkEvents
+| where TimeGenerated >= ago(7d)
+| where ActionType == "ConnectionSuccess"
+| where isnotempty(RemoteUrl)
+| extend ParsedDomain = tostring(
+    parse_url(
+        iff(RemoteUrl startswith "http://"
+            or RemoteUrl startswith "https://",
+            RemoteUrl,
+            strcat("https://", RemoteUrl)
+        )
+    ).Host
+)
+| extend DomainParts = split(ParsedDomain, ".")
+| extend SLD_TLD = strcat(tostring(DomainParts[-2]), ".", tostring(DomainParts[-1]))
+| extend vendor_domains = vendor_domains
+| mv-expand vendor_domains
+| invoke DamerauLevenshteinUnrestricted(ColumnA="vendor_domains", ColumnB="SLD_TLD", CtxColumnC="DeviceName", CtxColumnD="InitiatingProcessAccountName")

@@ -1,4 +1,4 @@
-// https://st0pp3r.blog/threat-hunting-using-pair-probabilities/
+// Blog post: https://detect.fyi/threat-hunting-using-pair-probabilities-55194ddb8309
 
 let pair_probabilities_ext_fl = (tbl:(*), A_col:string, B_col:string, scope_col:string, cxt_col_C:string, cxt_col_D:string)
 {
