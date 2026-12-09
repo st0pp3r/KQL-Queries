@@ -178,7 +178,7 @@ let AnalyzeHomoglyphs = (tbl: (*), ColumnA: string) {
         Scripts = make_set(Script),
         CharactersPerScript = make_bag(pack(Script, Characters)),
         ConfusableCharacters = make_set(ConfusableCharacters),
-        ConfusableCharacterMappingS = make_set(ConfusableCharacterMappings),
+        ConfusableCharacterMappings = make_set(ConfusableCharacterMappings),
         ConfusableScripts = make_set(ConfusableScripts)
         by RowId
     );
