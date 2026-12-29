@@ -1,4 +1,32 @@
-// From https://detect.fyi/introducing-the-drape-index-how-to-measure-in-success-in-a-threat-detection-practice-154fd977f731
+// Description:
+// This function calculates the DRAPE index to measure detection performance
+// by rewarding true positives while penalizing false positives and
+// inconclusive results.
+//
+// Methodology:
+// The function calculates an effective false positive count by combining
+// false positives with weighted inconclusive results. Logarithmic scaling
+// is applied to reward true positive volume while limiting the impact of
+// large occurrence counts. Detection precision provides an additional
+// reward, while the false positive penalty decreases as true positive
+// volume increases. The final score is multiplied by 10 and rounded
+// to two decimal places.
+//
+// Input:
+// tp - Number of true positives.
+// fp - Number of false positives.
+// ic - Number of inconclusive results.
+// k  - False positive penalty weight (default: 0.20).
+// w  - Precision reward weight (default: 0.38).
+// a  - Inconclusive result weight (default: 0.50).
+//
+// Output:
+// Returns a numerical DRAPE score rounded to two decimal places.
+// Higher scores indicate better detection performance, while lower or
+// negative scores indicate limited detection value or excessive noise.
+// Returns null when there are no effective observations to evaluate.
+//
+// Blog post: https://detect.fyi/introducing-the-drape-index-how-to-measure-in-success-in-a-threat-detection-practice-154fd977f731
 
 let drape_index = (tp:int, fp:int, ic:int, k:real = 0.20, w:real = 0.38, a:real = 0.5) {
     let efp = fp + a * ic;

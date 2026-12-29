@@ -1,3 +1,40 @@
+// Description:
+// This function measures the statistical relationship between pairs of values
+// in a dataset, helping identify common and uncommon associations that may
+// indicate anomalous behavior during threat hunting.
+//
+// Methodology:
+// The function calculates individual and joint occurrence counts for two
+// selected columns within a specified scope. These counts are used to calculate
+// marginal, joint, and conditional probabilities, along with Lift and Jaccard
+// similarity. The function also collects the top 10 most frequent associations
+// in both directions and preserves additional contextual information.
+//
+// Input:
+// tbl       - Input table containing the data to analyze.
+// A_col     - First column used for pair analysis.
+// B_col     - Second column used for pair analysis.
+// scope_col - Column defining the scope of the probability calculations.
+// cxt_col_C - First contextual column for additional information.
+// cxt_col_D - Second contextual column for additional information.
+// Pass an empty string when scope or contextual columns are not required.
+//
+// Output:
+// _A, _B          - Values of the analyzed pair.
+// _scope          - Scope of the probability calculations.
+// P_A, P_B        - Individual probabilities of A and B.
+// P_AB            - Probability of A and B occurring together.
+// P_AUB           - Probability of A or B occurring.
+// P_AIB           - Conditional probability of A given B.
+// P_BIA           - Conditional probability of B given A.
+// Lift_AB         - Association strength relative to statistical independence.
+// Jaccard_AB      - Ratio of joint occurrences to combined occurrences.
+// A_B_Occurrences - Top 10 B values associated with A and their counts.
+// B_A_Occurrences - Top 10 A values associated with B and their counts.
+// countA, countB  - Total occurrence counts of A and B within the scope.
+// cxtCVals        - Distinct values from the first contextual column.
+// cxtDVals        - Distinct values from the second contextual column.
+//
 // Blog post: https://detect.fyi/threat-hunting-using-pair-probabilities-55194ddb8309
 
 let pair_probabilities_ext_fl = (tbl:(*), A_col:string, B_col:string, scope_col:string, cxt_col_C:string, cxt_col_D:string)

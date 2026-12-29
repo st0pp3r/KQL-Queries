@@ -1,3 +1,17 @@
+// Description:
+// This query identifies potential GitHub enumeration activity where adversaries
+// use tools such as GitHound to gather information about organizations,
+// repositories, teams, roles, secrets, and permissions through the GitHub API.
+//
+// Methodology:
+// The query analyzes GitHub audit logs for API requests targeting a predefined
+// list of routes associated with enumeration activity. Requests are grouped
+// by actor and token ID, and the number of distinct API routes and URL paths
+// is calculated. Actors accessing more than 10 distinct routes or 20 distinct
+// URL paths are flagged for further investigation. Additional context,
+// including user agents, request methods, status codes, token scopes,
+// and organization details, is preserved to support the investigation.
+//
 // Blog post: https://detect.fyi/detecting-githound-enumeration-via-the-github-api-81e4a73c7ead
 
 let route_threshold = 10;

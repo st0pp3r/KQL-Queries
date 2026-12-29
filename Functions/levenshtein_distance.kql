@@ -1,3 +1,28 @@
+// Description:
+// This function calculates the Levenshtein distance between pairs of strings,
+// helping identify similar values that may indicate executable masquerading,
+// domain impersonation, or other forms of string manipulation.
+//
+// Methodology:
+// The function deduplicates string pairs and constructs a dynamic programming
+// matrix for each pair. The matrix calculates the minimum number of character
+// insertions, deletions, and substitutions required to transform one string
+// into another. This approach identifies subtle string variations that exact
+// string matching would miss. Lower distances indicate greater similarity,
+// while a distance of zero indicates an exact match.
+//
+// Input:
+// tbl     - Input table containing the strings to compare.
+// ColumnA - Name of the first column containing strings.
+// ColumnB - Name of the second column containing strings.
+//
+// Output:
+// WordA    - String value from the first column.
+// WordB    - String value from the second column.
+// Distance - Minimum number of character edits required to transform
+//            WordA into WordB.
+// Returns one record per distinct string pair.
+//
 // Blog post: https://detect.fyi/implementing-a-levenshtein-distance-function-in-kql-6d289a706d66
 
 let LevenshteinDistance = (tbl:(*), ColumnA:string, ColumnB:string)

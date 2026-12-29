@@ -1,3 +1,22 @@
+// Description:
+// This query evaluates detection rule performance using the DRAPE index,
+// helping identify underperforming rules that generate excessive false
+// positives or provide limited detection value.
+//
+// Methodology:
+// The query analyzes closed security incidents from the last 90 days
+// and associates them with their corresponding detection rules. Incidents
+// are grouped by rule and counted as true positives, false positives,
+// or inconclusive, with benign positives treated as true positives.
+// The DRAPE index rewards true positive volume and precision while
+// penalizing false positives and partially penalizing inconclusive results.
+// Each rule is classified as bad, weak, decent, or strong based on its
+// score. Incident frequency and activity metrics provide additional
+// context, while results are sorted by ascending DRAPE score to
+// prioritize rules that may require tuning or further investigation.
+//
+// Blog post: 
+
 let drape_index = (tp:int, fp:int, ic:int, k:real = 0.20, w:real = 0.38, a:real = 0.5) {
     let efp = fp + a * ic;
     let tlog = log10(tp + 1.0);

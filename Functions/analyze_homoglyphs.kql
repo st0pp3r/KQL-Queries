@@ -1,3 +1,53 @@
+// Description:
+// This function performs Unicode homoglyph analysis by combining custom
+// skeleton generation, script identification, and confusable character
+// analysis. It helps identify adversarial string manipulation techniques
+// such as homoglyph attacks, mixed-script impersonation, executable
+// masquerading, domain spoofing, and the use of invisible Unicode characters.
+//
+// Methodology:
+// The function retrieves Unicode script definitions, decomposition mappings,
+// confusable character mappings, and default ignorable code points from
+// official Unicode data sources. Input strings are converted into Unicode
+// code points and processed through four decomposition passes. Default
+// ignorable characters and combining marks are removed, while confusable
+// characters are replaced with their corresponding mappings. Four additional
+// decomposition passes are applied before reconstructing a custom skeleton
+// in the original character order.
+//
+// In parallel, the original code points are analyzed to identify their
+// Unicode scripts, characters belonging to each script, and confusable
+// character mappings. Both analyses are combined to provide a normalized
+// string representation alongside detailed Unicode character information,
+// supporting the identification and investigation of homoglyph attacks.
+//
+// Input:
+// tbl     - Input table containing the strings to analyze.
+// ColumnA - Name of the column containing the strings to analyze.
+//
+// External Data Sources:
+// Scripts.txt               - Unicode code point ranges and script definitions.
+// UnicodeData.txt           - Unicode decomposition mappings and categories.
+// confusables.txt           - Visually confusable character mappings.
+// DerivedCoreProperties.txt - Default ignorable Unicode code points.
+//
+// Output:
+// CodePoints                  - Original string's Unicode code points.
+// CustomSkeleton              - Resulting custom Unicode skeleton.
+// CustomSkeletonCodePointsDec - Decimal code points of the skeleton.
+// CustomSkeletonCodePoints    - Hexadecimal code points in U+ notation.
+// Scripts                     - Set of distinct Unicode scripts identified.
+// CharactersPerScript         - Mapping of each script to its characters.
+// ConfusableCharacters        - Nested sets of confusable characters.
+// ConfusableCharacterMappings - Nested sets of source-to-target mappings.
+// ConfusableScripts           - Nested sets of scripts containing confusables.
+//
+// Returns the input records enriched with custom skeletons, Unicode script
+// analysis, and confusable character information. Records that produce
+// no remaining skeleton code points are excluded.
+//
+// Blog post: https://medium.com/detect-fyi/ho-ho-homoglyph-attacks-and-how-to-detect-them-d998cb941992
+
 let AnalyzeHomoglyphs = (tbl: (*), ColumnA: string) {
     let UnicodeScripts = materialize(
         externaldata(Line:string)

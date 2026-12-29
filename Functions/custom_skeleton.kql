@@ -1,3 +1,40 @@
+// Description:
+// This function generates a custom Unicode skeleton for input strings,
+// helping identify adversarial string manipulation techniques such as
+// homoglyph attacks, executable masquerading, domain impersonation,
+// and the use of invisible or visually deceptive Unicode characters.
+//
+// Methodology:
+// The function retrieves Unicode decomposition mappings, confusable
+// character mappings, and default ignorable code points from official
+// Unicode data sources. Input strings are converted into Unicode code
+// points and processed through four decomposition passes. Default
+// ignorable characters and combining marks are removed, while visually
+// similar characters are replaced with their corresponding confusable
+// mappings. Four additional decomposition passes are applied before
+// reconstructing the resulting skeleton in the original character order.
+// This approach allows visually similar strings with different Unicode
+// representations to be compared using a common representation.
+//
+// Input:
+// tbl     - Input table containing the strings to process.
+// ColumnA - Name of the column containing the strings to normalize.
+//
+// External Data Sources:
+// UnicodeData.txt           - Unicode decomposition mappings and categories.
+// confusables.txt           - Visually confusable character mappings.
+// DerivedCoreProperties.txt - Default ignorable Unicode code points.
+//
+// Output:
+// CodePoints                  - Original string's Unicode code points.
+// CustomSkeleton              - Resulting custom Unicode skeleton.
+// CustomSkeletonCodePointsDec - Decimal code points of the skeleton.
+// CustomSkeletonCodePoints    - Hexadecimal code points in U+ notation.
+// Returns the original table with additional skeleton-related columns.
+// Records that produce no remaining code points are excluded.
+//
+// Blog post: https://medium.com/detect-fyi/ho-ho-homoglyph-attacks-and-how-to-detect-them-d998cb941992
+
 let CustomSkeleton = (tbl: (*), ColumnA: string) {
     let Decompositions = materialize (
       externaldata (Line: string)

@@ -1,3 +1,28 @@
+// Description:
+// This function reduces duplicate alerts in Microsoft Sentinel by suppressing
+// detection results that match existing alerts within a configurable time
+// window, reducing alert noise and unnecessary investigations.
+//
+// Methodology:
+// The function retrieves existing alerts with a matching alert name and
+// a status of "New" within the specified suppression window. It extracts,
+// decompresses, and unpacks the original detection results stored in the
+// alert's extended properties. Suppression field values are normalized,
+// including sorting array values to ensure consistent matching regardless
+// of element order. A left anti join removes detection results that match
+// the suppression field values of existing alerts.
+//
+// Input:
+// T                    - Input table containing the current detection results.
+// SuppressionAlertName - Name of the existing alerts to check against.
+// SuppressionWindow    - Time window for retrieving existing alerts.
+// SuppressionField     - Column used to match and suppress detection results.
+//
+// Output:
+// Returns the original detection results, excluding records whose suppression
+// field values match existing alerts within the specified suppression window.
+// The original input schema is preserved.
+//
 // Blog post: https://detect.fyi/implementing-an-alert-suppression-function-in-microsoft-sentinel-3fc7c9a2a401
 
 let SuppressAlerts = (

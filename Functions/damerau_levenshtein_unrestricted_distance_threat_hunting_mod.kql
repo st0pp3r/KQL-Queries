@@ -1,3 +1,37 @@
+// Description:
+// This function calculates the unrestricted Damerau-Levenshtein distance
+// between pairs of strings while preserving additional contextual information.
+// It helps identify adversarial string manipulation techniques such as
+// executable masquerading, domain impersonation, and typosquatting,
+// while providing additional context to support threat hunting investigations.
+//
+// Methodology:
+// The function groups distinct string pairs and collects unique values from
+// two contextual columns. A dynamic programming matrix is constructed for
+// each pair to calculate the minimum number of character insertions, deletions,
+// substitutions, and adjacent character transpositions required to transform
+// one string into another. The unrestricted implementation allows characters
+// to participate in multiple edit operations. Lower distances indicate greater
+// similarity, while a distance of zero indicates an exact match.
+//
+// Input:
+// tbl        - Input table containing the strings to compare.
+// ColumnA    - Name of the first column containing strings.
+// ColumnB    - Name of the second column containing strings.
+// CtxColumnC - First contextual column for additional information.
+// CtxColumnD - Second contextual column for additional information.
+// Pass an empty string when a contextual column is not required.
+//
+// Output:
+// WordA    - String value from the first column.
+// WordB    - String value from the second column.
+// Distance - Minimum number of character edit operations, including
+//            transpositions, required to transform WordA into WordB.
+// CtxC     - Set of distinct values from the first contextual column.
+// CtxD     - Set of distinct values from the second contextual column.
+// Returns one record per distinct string pair, including its associated
+// contextual information.
+//
 // Blog post: https://medium.com/@st0pp3r/74ed228d210f
 
 let DamerauLevenshteinUnrestricted = (tbl: (*), ColumnA: string, ColumnB: string, CtxColumnC: string, CtxColumnD:string) {

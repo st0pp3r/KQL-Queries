@@ -1,3 +1,31 @@
+// Description:
+// This function calculates the restricted Damerau-Levenshtein distance,
+// also known as Optimal String Alignment (OSA) distance, between pairs
+// of strings. It helps identify adversarial string manipulation techniques
+// such as executable masquerading, domain impersonation, typosquatting,
+// and character transposition.
+//
+// Methodology:
+// The function deduplicates string pairs and constructs a dynamic programming
+// matrix for each pair. The matrix calculates the minimum number of character
+// insertions, deletions, substitutions, and adjacent character transpositions
+// required to transform one string into another. Unlike the unrestricted
+// Damerau-Levenshtein distance, the OSA implementation does not allow the
+// same substring to be edited more than once. Lower distances indicate
+// greater similarity, while a distance of zero indicates an exact match.
+//
+// Input:
+// tbl     - Input table containing the strings to compare.
+// ColumnA - Name of the first column containing strings.
+// ColumnB - Name of the second column containing strings.
+//
+// Output:
+// WordA    - String value from the first column.
+// WordB    - String value from the second column.
+// Distance - Minimum number of character edit operations, including
+//            adjacent transpositions, under the OSA restriction.
+// Returns one record per distinct string pair.
+//
 // Blog post: https://detect.fyi/implementing-a-damerau-levenshtein-distance-function-in-kql-85a7df0e7b66
 
 let DamerauLevenshteinOSADistance = (tbl:(*), ColumnA:string, ColumnB:string)

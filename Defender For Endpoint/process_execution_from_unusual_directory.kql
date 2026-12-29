@@ -1,3 +1,17 @@
+// Description:
+// This query identifies potential executable masquerading by detecting
+// commonly abused Windows binaries running from unusual directory paths.
+//
+// Methodology:
+// Legitimate Windows binaries usually run from specific directories.
+// Adversaries may use the same filenames to disguise malicious executables
+// running from different locations. The query monitors a predefined list
+// of binaries and normalizes directory paths to group similar locations.
+// Conditional probabilities are calculated to determine how often each
+// executable runs from a particular directory. Common Windows directories
+// are excluded to reduce noise, and results are sorted by ascending P(A|B),
+// highlighting the least common execution locations for each executable.
+//
 // Blog post: https://detect.fyi/threat-hunting-using-pair-probabilities-55194ddb8309
 
 let pair_probabilities_ext_fl = (tbl:(*), A_col:string, B_col:string, scope_col:string, cxt_col_C:string, cxt_col_D:string)
