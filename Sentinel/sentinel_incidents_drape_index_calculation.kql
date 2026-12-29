@@ -1,0 +1,52 @@
+let drape_index = (tp:int, fp:int, ic:int, k:real = 0.20, w:real = 0.38, a:real = 0.5) {
+    let efp = fp + a * ic;
+    let tlog = log10(tp + 1.0);
+    let flog = log10(efp + 1.0);
+    let score = iif(tp + efp == 0, real(null),
+        (tlog * (1.0 + w * (tp / (tp + efp))) - (k * flog) / (tlog + 1.0)));
+    round(score * 10.0, 2)
+};
+let lookback = 90d;
+let Alerts = SecurityAlert
+    | where ProcessingEndTime > ago(lookback+1d)
+    | summarize arg_max(TimeGenerated, *) by SystemAlertId
+    | extend Props = todynamic(ExtendedProperties)
+    | extend AnalyticRuleName = tostring(Props["Analytic Rule Name"]),
+             DetectionSource  = tostring(Props["DetectionSource"]),
+             DetectorId       = tostring(Props["DetectorId"])
+    | extend RuleName = case(isnotempty(AnalyticRuleName), AnalyticRuleName,
+                         isnotempty(DetectionSource) and isnotempty(DetectorId), strcat(DetectionSource, "-", DetectorId),
+                         AlertName)
+    | project SystemAlertId, RuleName, AlertProviderName = ProviderName, AlertProductName = ProductName, AlertProductComponentName = ProductComponentName;
+SecurityIncident
+| where CreatedTime > ago(lookback)
+| summarize arg_max(TimeGenerated, *) by IncidentNumber
+| where Status == "Closed"
+| mv-expand AlertId = AlertIds to typeof(string)
+| join kind=leftouter Alerts on $left.AlertId == $right.SystemAlertId
+| summarize by IncidentNumber, Title, CreatedTime, AlertProviderName, AlertProductName, Classification, RuleName
+| summarize
+    TP = countif(Classification == "TruePositive" or Classification == "BenignPositive"),
+    FP = countif(Classification == "FalsePositive"),
+    IC = countif(Classification == "Undetermined"),
+    Incidents = dcount(IncidentNumber),
+    FirstIncidentCreated = min(CreatedTime),
+    LastIncidentCreated = max(CreatedTime),
+    DaysWithAtLeastOneIncident = dcount(bin(CreatedTime, 1d)),
+    IncidentTitles = make_set(Title, 10),
+    AlertProviderNames = make_set(AlertProviderName),
+    AlertProductNames = make_set(AlertProductName)
+    by RuleName
+| where isnotempty(RuleName)
+| extend DaysFromFirstToLastIncident = datetime_diff('day', LastIncidentCreated, FirstIncidentCreated) + 1
+| extend AvgIncidentsPerDayOverLookback = round(Incidents / (lookback / 1d), 2),
+         AvgIncidentsPerDayFromFirstToLast = round(todouble(Incidents) / DaysFromFirstToLastIncident, 2),
+         AvgIncidentsPerDayWithIncidents = round(todouble(Incidents) / DaysWithAtLeastOneIncident, 2)
+| extend drape_score = drape_index(tp=TP, fp=FP, ic=IC)
+| extend drape_score_verdict = case(isnull(drape_score), "n/a",
+                     drape_score < 0, "bad",
+                     drape_score < 5, "weak",
+                     drape_score < 15, "decent",
+                     "strong")
+| project RuleName, AlertProductNames, AlertProviderNames, Incidents, FirstIncidentCreated, LastIncidentCreated, DaysWithAtLeastOneIncident, DaysFromFirstToLastIncident, AvgIncidentsPerDayOverLookback, AvgIncidentsPerDayFromFirstToLast, AvgIncidentsPerDayWithIncidents, IncidentTitles, TP, FP, IC, drape_score, drape_score_verdict
+| order by drape_score

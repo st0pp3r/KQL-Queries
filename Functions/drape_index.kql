@@ -1,0 +1,10 @@
+// From https://detect.fyi/introducing-the-drape-index-how-to-measure-in-success-in-a-threat-detection-practice-154fd977f731
+
+let drape_index = (tp:int, fp:int, ic:int, k:real = 0.20, w:real = 0.38, a:real = 0.5) {
+    let efp = fp + a * ic;
+    let tlog = log10(tp + 1.0);
+    let flog = log10(efp + 1.0);
+    let score = iif(tp + efp == 0, real(null),
+        (tlog * (1.0 + w * (tp / (tp + efp))) - (k * flog) / (tlog + 1.0)));
+    round(score * 10.0, 2)
+};
